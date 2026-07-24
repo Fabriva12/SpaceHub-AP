@@ -1,0 +1,89 @@
+"Representa un usuario registrado en el sistema"
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  password: String!
+  role: String!  # "admin" o "member"
+}
+
+"Una reserva/booking de un espacio por un usuario"
+type Booking {
+  id: ID!
+  startTime: String!   # Fecha/hora de inicio en formato ISO
+  endTime: String!     # Fecha/hora de fin en formato ISO
+  status: String!      # "confirmed", "canceled", "pending"
+  totalPrice: String!  # Precio total calculado (string por precisión decimal)
+  createdAt: String!
+  user: User           # Usuario que hizo la reserva
+}
+
+"Un espacio de coworking disponible para reservar"
+type Space {
+  id: ID!
+  name: String!
+  type: String!          # Tipo: "office", "meeting_room", "desk", etc.
+  location: String!      # Sede: "Buenos Aires - Puerto Madero", "Córdoba - Nueva Córdoba", etc.
+  capacity: Int!         # Cantidad máxima de personas
+  pricePerHour: Int!     # Precio por hora de uso
+  isActive: Boolean!     # Si está activo se puede reservar
+  createdAt: String!
+  bookings: [Booking!]!  # Reservas asociadas a este espacio
+}
+
+"Ocupación desglosada por sede"
+type LocationOccupancy {
+  location: String!
+  totalSpaces: Int!
+  occupancyRate: Float!   # % = (horas reservadas / horas disponibles) × 100
+  revenue: Float!
+}
+
+"Ocupación desglosada por tipo de espacio"
+type TypeOccupancy {
+  type: String!
+  totalSpaces: Int!
+  occupancyRate: Float!
+  revenue: Float!
+}
+
+"Ingresos agrupados por período"
+type PeriodRevenue {
+  period: String!         # "2026-07-01" (día), "2026-W27" (semana), "2026-07" (mes)
+  revenue: Float!
+  bookingCount: Int!
+}
+
+"Actividad resumida de un usuario"
+type UserActivity {
+  id: ID!
+  name: String!
+  email: String!
+  totalBookings: Int!
+  totalSpent: Float!
+}
+
+"Métricas agregadas de ocupación del coworking"
+type OccupancyAnalytics {
+  occupancyByLocation: [LocationOccupancy!]!
+  occupancyByType: [TypeOccupancy!]!
+  revenueByPeriod: [PeriodRevenue!]!
+  topUsers: [UserActivity!]!            # Top 5 usuarios con más actividad
+  membershipsExpiringSoon: Int!         # Membresías que vencen en 7 días
+}
+
+"Queries disponibles en la API GraphQL"
+type Query {
+  "Lista espacios con filtros opcionales por tipo y capacidad mínima"
+  spaces(type: String, minCapacity: Int): [Space!]!
+
+  "Obtiene un espacio específico por ID, con sus reservas"
+  space(id: ID!): Space
+
+  "Retorna métricas de ocupación, ingresos y actividad"
+  occupancyAnalytics(
+    startDate: String   # Fecha inicio del período (ISO). Default: primer día del mes actual
+    endDate: String     # Fecha fin del período (ISO). Default: hoy
+    period: String      # Granularidad: "day" | "week" | "month". Default: "day"
+  ): OccupancyAnalytics!
+}
