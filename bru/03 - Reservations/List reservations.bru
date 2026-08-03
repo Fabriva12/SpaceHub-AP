@@ -1,0 +1,22 @@
+meta {
+  name: List reservations
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/reservations
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data).to.be.an("array");
+}

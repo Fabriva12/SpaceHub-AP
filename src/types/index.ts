@@ -1,27 +1,33 @@
-/** Usuario autenticado extraído del token JWT — se inyecta en req.user */
+import { UserRole, SpaceType, MembershipPlan } from '@prisma/client'
+
 export interface AuthUser {
   userId: number
   email: string
-  role: string
+  role: UserRole
 }
 
-/** Cuerpo del request para crear un nuevo espacio de coworking */
+export interface UpdateSpaceBody {
+  name?: string
+  type?: SpaceType
+  location?: string
+  capacity?: number
+  pricePerHour?: number
+}
+
 export interface CreateSpaceBody {
   name: string
-  type: string       // Tipo de espacio: "office", "meeting_room", "desk", etc.
-  capacity: number   // Cantidad máxima de personas
+  type: SpaceType
+  capacity: number
   pricePerHour: number
-  isActive?: boolean // Opcional — si no se provee, se asume true
+  isActive?: boolean
 }
 
-/** Cuerpo del request para crear una nueva reserva/booking */
 export interface CreateBookingBody {
-  spaceId: string     // ID del espacio a reservar
-  startTime: string   // Fecha/hora de inicio (ISO string)
-  endTime: string     // Fecha/hora de fin (ISO string)
+  spaceId: string
+  startTime: string
+  endTime: string
 }
 
-/** Cuerpo del request para actualizar la membresía de un usuario */
 export interface UpdateMembershipBody {
-  plan: string  // Nombre del plan: "basic", "premium", "enterprise", etc.
+  plan: MembershipPlan
 }

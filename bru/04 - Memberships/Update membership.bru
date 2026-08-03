@@ -1,0 +1,29 @@
+meta {
+  name: Update membership
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{baseUrl}}/api/memberships/{{adminUserId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+body:json {
+  {
+    "plan": "premium"
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data).to.have.property("plan");
+  expect(res.data.plan).to.equal("premium");
+}

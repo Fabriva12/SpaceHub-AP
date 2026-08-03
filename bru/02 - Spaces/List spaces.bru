@@ -1,0 +1,21 @@
+meta {
+  name: List spaces
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/spaces
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data).to.be.an("array");
+}

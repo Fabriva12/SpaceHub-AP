@@ -1,0 +1,30 @@
+meta {
+  name: Register duplicate email (conflict 409)
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Duplicate Test",
+    "email": "{{duplicateEmail}}",
+    "password": "Test123!"
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(409);
+  expect(res.data).to.have.property("error");
+  expect(res.data.error).to.match(/email|already|duplicate|exist|registrado/i);
+}

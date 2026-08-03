@@ -1,0 +1,29 @@
+meta {
+  name: Update space
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/api/spaces/{{spaceId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+body:json {
+  {
+    "pricePerHour": 1800,
+    "location": "Buenos Aires - Palermo"
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data.pricePerHour).to.equal(1800);
+}

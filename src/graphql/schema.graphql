@@ -3,8 +3,7 @@ type User {
   id: ID!
   name: String!
   email: String!
-  password: String!
-  role: String!  # "admin" o "member"
+  role: String!
 }
 
 "Una reserva/booking de un espacio por un usuario"
@@ -12,8 +11,8 @@ type Booking {
   id: ID!
   startTime: String!   # Fecha/hora de inicio en formato ISO
   endTime: String!     # Fecha/hora de fin en formato ISO
-  status: String!      # "confirmed", "canceled", "pending"
-  totalPrice: String!  # Precio total calculado (string por precisión decimal)
+  status: String!      # "confirmed" | "canceled" | "pending"
+  totalPrice: String!  # Precio total calculado
   createdAt: String!
   user: User           # Usuario que hizo la reserva
 }
@@ -22,20 +21,20 @@ type Booking {
 type Space {
   id: ID!
   name: String!
-  type: String!          # Tipo: "office", "meeting_room", "desk", etc.
-  location: String!      # Sede: "Buenos Aires - Puerto Madero", "Córdoba - Nueva Córdoba", etc.
-  capacity: Int!         # Cantidad máxima de personas
-  pricePerHour: Int!     # Precio por hora de uso
-  isActive: Boolean!     # Si está activo se puede reservar
+  type: String!          # "office" | "meeting_room" | "desk"
+  location: String!
+  capacity: Int!
+  pricePerHour: Int!
+  isActive: Boolean!
   createdAt: String!
-  bookings: [Booking!]!  # Reservas asociadas a este espacio
+  bookings: [Booking!]!
 }
 
 "Ocupación desglosada por sede"
 type LocationOccupancy {
   location: String!
   totalSpaces: Int!
-  occupancyRate: Float!   # % = (horas reservadas / horas disponibles) × 100
+  occupancyRate: Float!
   revenue: Float!
 }
 
@@ -49,7 +48,7 @@ type TypeOccupancy {
 
 "Ingresos agrupados por período"
 type PeriodRevenue {
-  period: String!         # "2026-07-01" (día), "2026-W27" (semana), "2026-07" (mes)
+  period: String!
   revenue: Float!
   bookingCount: Int!
 }
@@ -68,8 +67,8 @@ type OccupancyAnalytics {
   occupancyByLocation: [LocationOccupancy!]!
   occupancyByType: [TypeOccupancy!]!
   revenueByPeriod: [PeriodRevenue!]!
-  topUsers: [UserActivity!]!            # Top 5 usuarios con más actividad
-  membershipsExpiringSoon: Int!         # Membresías que vencen en 7 días
+  topUsers: [UserActivity!]!
+  membershipsExpiringSoon: Int!
 }
 
 "Queries disponibles en la API GraphQL"
@@ -82,8 +81,18 @@ type Query {
 
   "Retorna métricas de ocupación, ingresos y actividad"
   occupancyAnalytics(
-    startDate: String   # Fecha inicio del período (ISO). Default: primer día del mes actual
-    endDate: String     # Fecha fin del período (ISO). Default: hoy
-    period: String      # Granularidad: "day" | "week" | "month". Default: "day"
+    startDate: String
+    endDate: String
+    period: String
   ): OccupancyAnalytics!
+}
+
+"Subscripciones en tiempo real"
+type Subscription {
+  "Se dispara cuando se crea una nueva reserva"
+  reservationCreated(userId: ID): Booking!
+  "Se dispara cuando se actualiza una reserva existente"
+  reservationUpdated: Booking!
+  "Se dispara cuando se cancela una reserva"
+  reservationCanceled: Booking!
 }

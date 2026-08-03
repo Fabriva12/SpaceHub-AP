@@ -1,0 +1,30 @@
+meta {
+  name: Access protected endpoint without token
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/spaces
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Hacked space",
+    "type": "office",
+    "capacity": 10,
+    "pricePerHour": 5000
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.not.equal(201);
+  expect(res.status).to.equal(401);
+}

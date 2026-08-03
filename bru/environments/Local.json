@@ -1,0 +1,35 @@
+{
+  "name": "Local",
+  "values": [
+    {
+      "name": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default"
+    },
+    {
+      "name": "registerEmail",
+      "value": "bruno-test@spacehub.com",
+      "type": "default"
+    },
+    {
+      "name": "registerPassword",
+      "value": "Test123!",
+      "type": "default"
+    },
+    {
+      "name": "adminEmail",
+      "value": "admin@spacehub.com",
+      "type": "default"
+    },
+    {
+      "name": "adminPassword",
+      "value": "admin123",
+      "type": "default"
+    },
+    {
+      "name": "duplicateEmail",
+      "value": "duplicate-test@spacehub.com",
+      "type": "default"
+    }
+  ]
+}
