@@ -1,0 +1,30 @@
+meta {
+  name: Create booking conflict (409)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+body:json {
+  {
+    "spaceId": "{{spaceId}}",
+    "startTime": "2026-08-10T14:00:00.000Z",
+    "endTime": "2026-08-10T16:00:00.000Z"
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(409);
+  expect(res.data).to.have.property("error");
+}

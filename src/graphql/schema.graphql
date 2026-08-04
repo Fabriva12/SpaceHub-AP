@@ -1,0 +1,98 @@
+"Representa un usuario registrado en el sistema"
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  role: String!
+}
+
+"Una reserva/booking de un espacio por un usuario"
+type Booking {
+  id: ID!
+  startTime: String!   # Fecha/hora de inicio en formato ISO
+  endTime: String!     # Fecha/hora de fin en formato ISO
+  status: String!      # "confirmed" | "canceled" | "pending"
+  totalPrice: String!  # Precio total calculado
+  createdAt: String!
+  user: User           # Usuario que hizo la reserva
+}
+
+"Un espacio de coworking disponible para reservar"
+type Space {
+  id: ID!
+  name: String!
+  type: String!          # "office" | "meeting_room" | "desk"
+  location: String!
+  capacity: Int!
+  pricePerHour: Int!
+  isActive: Boolean!
+  createdAt: String!
+  bookings: [Booking!]!
+}
+
+"Ocupación desglosada por sede"
+type LocationOccupancy {
+  location: String!
+  totalSpaces: Int!
+  occupancyRate: Float!
+  revenue: Float!
+}
+
+"Ocupación desglosada por tipo de espacio"
+type TypeOccupancy {
+  type: String!
+  totalSpaces: Int!
+  occupancyRate: Float!
+  revenue: Float!
+}
+
+"Ingresos agrupados por período"
+type PeriodRevenue {
+  period: String!
+  revenue: Float!
+  bookingCount: Int!
+}
+
+"Actividad resumida de un usuario"
+type UserActivity {
+  id: ID!
+  name: String!
+  email: String!
+  totalBookings: Int!
+  totalSpent: Float!
+}
+
+"Métricas agregadas de ocupación del coworking"
+type OccupancyAnalytics {
+  occupancyByLocation: [LocationOccupancy!]!
+  occupancyByType: [TypeOccupancy!]!
+  revenueByPeriod: [PeriodRevenue!]!
+  topUsers: [UserActivity!]!
+  membershipsExpiringSoon: Int!
+}
+
+"Queries disponibles en la API GraphQL"
+type Query {
+  "Lista espacios con filtros opcionales por tipo y capacidad mínima"
+  spaces(type: String, minCapacity: Int): [Space!]!
+
+  "Obtiene un espacio específico por ID, con sus reservas"
+  space(id: ID!): Space
+
+  "Retorna métricas de ocupación, ingresos y actividad"
+  occupancyAnalytics(
+    startDate: String
+    endDate: String
+    period: String
+  ): OccupancyAnalytics!
+}
+
+"Subscripciones en tiempo real"
+type Subscription {
+  "Se dispara cuando se crea una nueva reserva"
+  reservationCreated(userId: ID): Booking!
+  "Se dispara cuando se actualiza una reserva existente"
+  reservationUpdated: Booking!
+  "Se dispara cuando se cancela una reserva"
+  reservationCanceled: Booking!
+}

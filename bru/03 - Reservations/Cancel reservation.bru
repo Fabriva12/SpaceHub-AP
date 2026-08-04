@@ -1,0 +1,22 @@
+meta {
+  name: Cancel reservation
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/api/reservations/{{bookingId}}/cancel
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data.status).to.equal("canceled");
+}

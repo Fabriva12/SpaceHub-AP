@@ -1,0 +1,39 @@
+meta {
+  name: Create space
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/spaces
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+body:json {
+  {
+    "name": "Sala de pruebas Bruno",
+    "type": "office",
+    "capacity": 4,
+    "pricePerHour": 1500
+  }
+}
+
+script:post-response {
+  const data = res.getBody();
+  if (data.id) {
+    bru.setVar("spaceId", data.id.toString());
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(201);
+  expect(res.data).to.have.property("id");
+  expect(res.data.name).to.equal("Sala de pruebas Bruno");
+}

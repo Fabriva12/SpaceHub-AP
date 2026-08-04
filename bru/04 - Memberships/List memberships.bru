@@ -1,0 +1,22 @@
+meta {
+  name: List memberships
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/memberships
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data).to.be.an("array");
+}

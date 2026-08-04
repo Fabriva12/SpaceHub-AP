@@ -1,0 +1,23 @@
+meta {
+  name: Get reservation by ID
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/reservations/{{bookingId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(200);
+  expect(res.data).to.have.property("id");
+  expect(res.data.id).to.equal(parseInt(bru.getVar("bookingId")));
+}

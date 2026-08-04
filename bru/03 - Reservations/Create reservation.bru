@@ -1,0 +1,38 @@
+meta {
+  name: Create reservation
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{authToken}}
+}
+
+body:json {
+  {
+    "spaceId": "{{spaceId}}",
+    "startTime": "2026-08-10T14:00:00.000Z",
+    "endTime": "2026-08-10T16:00:00.000Z"
+  }
+}
+
+script:post-response {
+  const data = res.getBody();
+  if (data.id) {
+    bru.setVar("bookingId", data.id.toString());
+  }
+}
+
+tests {
+  const res = res.getBody();
+  expect(res.status).to.equal(201);
+  expect(res.data).to.have.property("id");
+  expect(res.data.status).to.equal("confirmed");
+}
